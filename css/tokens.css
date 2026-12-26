@@ -1,0 +1,160 @@
+/* ==========================================================================
+   TROÇKİ VİTANEX v1.7 — Tasarım Tokenları (Açık & Koyu Tema)
+   TROÇKİ STUDIO — Hayatını Sen Yönet
+   ========================================================================== */
+
+:root {
+  /* Tipografi */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Açık Tema — Sıcak Kağıt & Orman Yeşili */
+  --bg-canvas: #F5F4EF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #FFFFFF;
+  --bg-inset: #ECEBE4;
+  --bg-hover: #F0EFE9;
+  --bg-sidebar: #FAF9F5;
+  --bg-topbar: rgba(245, 244, 239, 0.88);
+  --bg-mobile-nav: rgba(255, 255, 255, 0.94);
+
+  --ink-primary: #14201C;
+  --ink-secondary: #485852;
+  --ink-muted: #6A7A73;
+  --ink-faint: #8C9B95;
+  --ink-inverse: #FFFFFF;
+
+  --border-subtle: rgba(20, 32, 28, 0.08);
+  --border-default: rgba(20, 32, 28, 0.13);
+  --border-strong: rgba(20, 32, 28, 0.22);
+
+  /* Ana Marka Vurgusu — Derin Orman Turkuazı */
+  --accent: #0E6359;
+  --accent-hover: #0A4C44;
+  --accent-soft: #E3F0EE;
+  --accent-soft-hover: #D4E8E5;
+  --accent-ink: #0B524A;
+
+  /* Anlamsal Durum Renkleri */
+  --success: #157A58;
+  --success-soft: #E3F3EC;
+  --warning: #B67418;
+  --warning-soft: #FBF1DF;
+  --danger: #B8424D;
+  --danger-soft: #FBE9EB;
+  --info: #285E8F;
+  --info-soft: #E6EFF7;
+
+  /* Yaşam Alanı Aksan Tonları (Dengeli, abartısız) */
+  --domain-health: #0E6359;
+  --domain-health-soft: #E3F0EE;
+  --domain-nutrition: #C06B26;
+  --domain-nutrition-soft: #F9EDE2;
+  --domain-finance: #285A8C;
+  --domain-finance-soft: #E6EEF6;
+  --domain-tasks: #486E42;
+  --domain-tasks-soft: #E8F0E6;
+  --domain-walking: #1A7A6F;
+  --domain-walking-soft: #E2F2F0;
+  --domain-education: #3B5B8A;
+  --domain-education-soft: #E8EEF6;
+  --domain-growth: #8F6426;
+  --domain-growth-soft: #F6EFE2;
+  --domain-social: #A54F5B;
+  --domain-social-soft: #F8E9EC;
+  --domain-career: #4B5E6B;
+  --domain-career-soft: #EAEFF2;
+
+  /* Grafik */
+  --chart-grid: rgba(20, 32, 28, 0.08);
+  --chart-income: #157A58;
+  --chart-expense: #B8424D;
+  --chart-net: #285A8C;
+
+  /* Gölgeler */
+  --shadow-xs: 0 1px 2px rgba(20, 32, 28, 0.04);
+  --shadow-sm: 0 2px 6px rgba(20, 32, 28, 0.05), 0 1px 2px rgba(20, 32, 28, 0.03);
+  --shadow-md: 0 8px 24px rgba(20, 32, 28, 0.08), 0 2px 6px rgba(20, 32, 28, 0.04);
+  --shadow-lg: 0 20px 50px rgba(20, 32, 28, 0.16), 0 4px 12px rgba(20, 32, 28, 0.06);
+
+  /* Ölçüler & Yuvarlaklık */
+  --sidebar-width: 256px;
+  --topbar-height: 68px;
+  --mobile-nav-height: 68px;
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  /* Animasyon */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-normal: 220ms;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0E1311;
+  --bg-surface: #161D1A;
+  --bg-surface-elevated: #1C2521;
+  --bg-inset: #1E2723;
+  --bg-hover: #212B27;
+  --bg-sidebar: #121815;
+  --bg-topbar: rgba(14, 19, 17, 0.88);
+  --bg-mobile-nav: rgba(20, 26, 23, 0.95);
+
+  --ink-primary: #EAF0EC;
+  --ink-secondary: #AFC0B8;
+  --ink-muted: #7F9189;
+  --ink-faint: #5D6F67;
+  --ink-inverse: #0D1412;
+
+  --border-subtle: rgba(234, 240, 236, 0.08);
+  --border-default: rgba(234, 240, 236, 0.13);
+  --border-strong: rgba(234, 240, 236, 0.24);
+
+  --accent: #36B09D;
+  --accent-hover: #49C4B1;
+  --accent-soft: rgba(54, 176, 157, 0.15);
+  --accent-soft-hover: rgba(54, 176, 157, 0.24);
+  --accent-ink: #6CD3C2;
+
+  --success: #3DB887;
+  --success-soft: rgba(61, 184, 135, 0.14);
+  --warning: #E0A243;
+  --warning-soft: rgba(224, 162, 67, 0.15);
+  --danger: #DF6B77;
+  --danger-soft: rgba(223, 107, 119, 0.15);
+  --info: #64A0D6;
+  --info-soft: rgba(100, 160, 214, 0.15);
+
+  --domain-health: #36B09D;
+  --domain-health-soft: rgba(54, 176, 157, 0.15);
+  --domain-nutrition: #E3924D;
+  --domain-nutrition-soft: rgba(227, 146, 77, 0.15);
+  --domain-finance: #64A0D6;
+  --domain-finance-soft: rgba(100, 160, 214, 0.15);
+  --domain-tasks: #7DB574;
+  --domain-tasks-soft: rgba(125, 181, 116, 0.15);
+  --domain-walking: #3CBAB0;
+  --domain-walking-soft: rgba(60, 186, 176, 0.15);
+  --domain-education: #789ED4;
+  --domain-education-soft: rgba(120, 158, 212, 0.15);
+  --domain-growth: #D4A154;
+  --domain-growth-soft: rgba(212, 161, 84, 0.15);
+  --domain-social: #D67C88;
+  --domain-social-soft: rgba(214, 124, 136, 0.15);
+  --domain-career: #8FA8B8;
+  --domain-career-soft: rgba(143, 168, 184, 0.15);
+
+  --chart-grid: rgba(234, 240, 236, 0.08);
+  --chart-income: #3DB887;
+  --chart-expense: #DF6B77;
+  --chart-net: #64A0D6;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.52);
+}

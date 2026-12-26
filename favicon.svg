@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="TROÇKİ VİTANEX">
+  <defs>
+    <linearGradient id="vxBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14796D"/>
+      <stop offset="100%" stop-color="#0A453E"/>
+    </linearGradient>
+    <linearGradient id="vxMark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D7ECE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#vxBg)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2.5"/>
+  <!-- Stylized V emblem -->
+  <path d="M36 42 L64 90 L92 42" fill="none" stroke="url(#vxMark)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Vital pulse accent inside V -->
+  <path d="M48 56 H57 L62 45 L68 65 L73 56 H80" fill="none" stroke="#8CE2D3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

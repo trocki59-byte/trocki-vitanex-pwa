@@ -1,0 +1,60 @@
+{
+  "name": "TROÇKİ VİTANEX — Kişisel Yaşam Yönetim Sistemi",
+  "short_name": "VİTANEX",
+  "description": "Hayatını Sen Yönet. Sağlık, beslenme, finans, görevler, yürüyüş, eğitim, kişisel gelişim, sosyal yaşam ve kariyer tek bir çevrimdışı PWA uygulamada.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F5F1",
+  "theme_color": "#0E6359",
+  "categories": ["lifestyle", "health", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Sağlık Kaydı",
+      "short_name": "Sağlık",
+      "description": "Sağlık ölçümlerini ve su takibini aç",
+      "url": "./#health"
+    },
+    {
+      "name": "Finans Özeti",
+      "short_name": "Finans",
+      "description": "Gelir, gider ve ödeme planlarını aç",
+      "url": "./#finance"
+    },
+    {
+      "name": "Görevler",
+      "short_name": "Görevler",
+      "description": "Günlük görev listesini aç",
+      "url": "./#tasks"
+    }
+  ]
+}

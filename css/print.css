@@ -1,0 +1,93 @@
+/* ==========================================================================
+   TROÇKİ VİTANEX v1.7 — Yazdırma / PDF Rapor Stilleri
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #14201C !important;
+    font-size: 11px !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .mobile-nav,
+  .toast-stack,
+  .modal-backdrop,
+  .drawer-backdrop,
+  .update-banner,
+  .demo-banner,
+  .chart-tooltip,
+  .no-print,
+  .btn,
+  .tabs,
+  .report-controls {
+    display: none !important;
+  }
+
+  .app-shell {
+    display: block !important;
+  }
+
+  .main-wrap {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .card,
+  .report-sheet {
+    box-shadow: none !important;
+    border: 1px solid #D5DCD9 !important;
+    background: #FFFFFF !important;
+    color: #14201C !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 12px !important;
+  }
+
+  .report-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #0E6359;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .table-wrap {
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  th, td {
+    border-bottom: 1px solid #E2E7E4 !important;
+    padding: 6px 8px !important;
+    color: #14201C !important;
+  }
+
+  .badge {
+    border: 1px solid #CFD8D4 !important;
+    color: #14201C !important;
+    background: #F4F6F5 !important;
+  }
+}
