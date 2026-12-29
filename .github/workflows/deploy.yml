@@ -23,6 +23,48 @@ jobs:
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sürüm tutarlılığı ve sözdizimi kontrolü
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const { execFileSync } = require("child_process");
+
+            const ver = JSON.parse(fs.readFileSync("version.json", "utf8"));
+            if (!/^\d+\.\d+\.\d+$/.test(ver.version)) throw new Error("Geçersiz version: " + ver.version);
+            if (ver.cacheName !== "trocki-vitanex-v" + ver.version) throw new Error("cacheName uyumsuz: " + ver.cacheName);
+            if (!Array.isArray(ver.notes) || ver.notes.length === 0) throw new Error("notes boş olamaz");
+
+            JSON.parse(fs.readFileSync("manifest.webmanifest", "utf8"));
+
+            const store = fs.readFileSync("js/store.js", "utf8");
+            const sw = fs.readFileSync("sw.js", "utf8");
+            const html = fs.readFileSync("index.html", "utf8");
+
+            if (!store.includes(`const APP_VERSION = "${ver.version}";`)) throw new Error("js/store.js APP_VERSION uyumsuz");
+            if (!sw.includes(`const APP_VERSION = "${ver.version}";`)) throw new Error("sw.js APP_VERSION uyumsuz");
+            if (!sw.includes(`const CACHE_NAME = "${ver.cacheName}";`)) throw new Error("sw.js CACHE_NAME uyumsuz");
+            if (!html.includes(`data-app-version>v${ver.version}<`)) throw new Error("index.html sürüm etiketi uyumsuz");
+
+            const shellBlock = sw.match(/const APP_SHELL = \[([\s\S]*?)\];/);
+            if (!shellBlock) throw new Error("APP_SHELL bulunamadı");
+            const entries = [...shellBlock[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+            for (const entry of entries) {
+              const target = entry === "./" ? "index.html" : entry.replace(/^\.\//, "");
+              if (!fs.existsSync(target)) throw new Error("APP_SHELL dosyası eksik: " + entry);
+            }
+
+            const jsFiles = ["sw.js", ...fs.readdirSync("js").filter((f) => f.endsWith(".js")).map((f) => path.join("js", f))];
+            for (const f of jsFiles) {
+              execFileSync(process.execPath, ["--check", f], { stdio: "inherit" });
+            }
+
+            console.log("Doğrulama başarılı: v" + ver.version + " (" + entries.length + " APP_SHELL dosyası, " + jsFiles.length + " JS dosyası)");
+          '
       - name: GitHub Pages yapılandır
         uses: actions/configure-pages@v5
       - name: Dosyaları yükle

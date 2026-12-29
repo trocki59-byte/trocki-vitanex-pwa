@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.7 — Veri Katmanı (localStorage + Hesaplama Motoru)
+   TROÇKİ VİTANEX v1.7.1 — Veri Katmanı (localStorage + Hesaplama Motoru)
    Tamamen yerel ve sunucusuz çalışır.
    ========================================================================== */
 
@@ -7,7 +7,7 @@
   "use strict";
 
   const STORAGE_KEY = "trocki_vitanex_v1_7";
-  const APP_VERSION = "1.7.0";
+  const APP_VERSION = "1.7.1";
 
   const CURRENCIES = {
     TRY: { code: "TRY", symbol: "₺", label: "Türk Lirası (₺)" },

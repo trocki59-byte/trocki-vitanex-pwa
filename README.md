@@ -3,7 +3,7 @@
 **Hayatını Sen Yönet**
 
 - **Geliştirici:** TROÇKİ STUDIO
-- **Sürüm:** 1.7.0
+- **Sürüm:** 1.7.1
 - **Platform:** HTML5 / CSS3 / JavaScript / Progressive Web App (PWA)
 
 TROÇKİ VİTANEX; sağlık, beslenme, finans, görevler, yürüyüş, eğitim, kişisel gelişim, sosyal yaşam, iş ve kariyer alanlarını tek bir çevrimdışı, sunucusuz ve gizlilik odaklı uygulamada birleştirir.
@@ -35,6 +35,16 @@ python3 -m http.server 8080
 
 Ardından tarayıcınızda `http://localhost:8080` adresini açabilirsiniz.
 
+## Bilgisayar ve Telefon Eşzamanlı Güncelleme
+
+Uygulama hem bilgisayarda hem telefonda tek kaynaktan (`version.json` + ağ öncelikli Service Worker) güncellenir:
+
+- Her yeni sürümde `version.json`, `sw.js`, `js/store.js` (`APP_VERSION`), `index.html` (`data-app-version`) ve `README.md` birlikte güncellenmelidir. `STORAGE_KEY` değiştirilmez; mevcut kullanıcı verileri korunur.
+- Service Worker, aynı origin dosyalarında ağ öncelikli (`cache: "no-cache"`) çalışır; `version.json` ve `sw.js` hiçbir zaman önbellekten verilmez (`updateViaCache: "none"`).
+- Uygulama açılışında, sekmeye/uygulamaya dönüşte, çevrimiçi olunca ve 15 dakikada bir sürüm kontrol edilir; yeni sürüm bulunduğunda üstte sürüm numarası ve notuyla güncelleme şeridi gösterilir.
+- Eski `v1.7.0` önbellek öncelikli Service Worker kurulu cihazlarda ilk geçişte bir kez sayfayı sert yenilemek veya uygulamayı kapatıp açmak gerekebilir; `v1.7.1` sonrasında tüm güncellemeler otomatik eşitlenir.
+- **Not:** Bu mekanizma **uygulama sürümünü ve özelliklerini** eşitler. Kişisel kayıtlar hâlâ yalnızca cihazın `localStorage` alanında saklanır; cihazlar arası veri taşımak için **Ayarlar ve Yedek → JSON dışa/içe aktar** kullanılır.
+
 ## GitHub Pages Yayını
 
-`.github/workflows/deploy.yml` dosyası `main` dalına her push sonrasında siteyi otomatik olarak GitHub Pages üzerinde yayınlar. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçeneğini etkinleştirmeniz yeterlidir.
+`.github/workflows/deploy.yml` dosyası `main` dalına her push sonrasında sürüm tutarlılığını (`version.json`, `sw.js`, `js/store.js`, `index.html`) ve JS sözdizimini doğrulayıp siteyi otomatik olarak GitHub Pages üzerinde yayınlar. Depo ayarlarında **Settings → Pages → Source: GitHub Actions** seçeneğini etkinleştirmeniz yeterlidir.

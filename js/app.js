@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.7 — Ana Uygulama Orkestratörü & PWA Yöneticisi
+   TROÇKİ VİTANEX v1.7.1 — Ana Uygulama Orkestratörü & PWA Yöneticisi
    ========================================================================== */
 
 (function (global) {
@@ -22,6 +22,138 @@
 
   let currentRoute = "home";
   let waitingWorker = null;
+  let remoteUpdateInfo = null;
+  let lastUpdateCheckAt = null;
+  let dismissedUpdateVersion = null;
+  let updateCheckInFlight = null;
+  let lastAutoCheckMs = 0;
+  let refreshing = false;
+
+  const AUTO_UPDATE_INTERVAL_MS = 15 * 60 * 1000;
+  const AUTO_UPDATE_DEBOUNCE_MS = 60 * 1000;
+
+  function compareVersions(a, b) {
+    const pa = String(a || "0").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const pb = String(b || "0").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const da = pa[i] || 0;
+      const db = pb[i] || 0;
+      if (da > db) return 1;
+      if (da < db) return -1;
+    }
+    return 0;
+  }
+
+  function formatCheckTime(iso) {
+    if (!iso) return "Henüz yapılmadı";
+    try {
+      return new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return "—";
+    }
+  }
+
+  function getUpdateStatus() {
+    const remoteVer = remoteUpdateInfo?.version || null;
+    const hasUpdate = Boolean(
+      waitingWorker || (remoteVer && compareVersions(remoteVer, VXStore.APP_VERSION) > 0)
+    );
+    return {
+      currentVersion: VXStore.APP_VERSION,
+      remoteVersion: remoteVer,
+      hasUpdate,
+      notes: Array.isArray(remoteUpdateInfo?.notes) ? remoteUpdateInfo.notes : [],
+      lastCheckedAt: lastUpdateCheckAt,
+      lastCheckedLabel: formatCheckTime(lastUpdateCheckAt)
+    };
+  }
+
+  function syncVersionLabels() {
+    const label = `v${VXStore.APP_VERSION}`;
+    document.querySelectorAll("[data-app-version]").forEach((el) => {
+      el.textContent = label;
+    });
+    const statusEl = document.getElementById("update-status-text");
+    if (statusEl) {
+      const st = getUpdateStatus();
+      if (st.hasUpdate) {
+        const target = st.remoteVersion ? `v${st.remoteVersion}` : "yeni sürüm";
+        statusEl.textContent = `Güncelleme hazır (${target}) · Yüklü: v${st.currentVersion}`;
+      } else {
+        statusEl.textContent = `Yüklü: v${st.currentVersion} · Son kontrol: ${st.lastCheckedLabel}`;
+      }
+    }
+  }
+
+  function showUpdateBanner(info, { force = false } = {}) {
+    const banner = document.getElementById("update-banner");
+    if (!banner) return;
+    const targetVer = info?.version || remoteUpdateInfo?.version || null;
+    if (!force && targetVer && dismissedUpdateVersion === targetVer) return;
+
+    const textEl = document.getElementById("update-banner-text");
+    const notesEl = document.getElementById("update-banner-notes");
+    if (textEl) {
+      textEl.textContent = targetVer
+        ? `Yeni sürüm hazır: v${targetVer} (yüklü: v${VXStore.APP_VERSION}). Bilgisayar ve telefonunuzu eşitlemek için güncelleyin.`
+        : "Yeni sürüm hazır. Güncellemek için yeniden yükleyin.";
+    }
+    const notes = Array.isArray(info?.notes) ? info.notes : (remoteUpdateInfo?.notes || []);
+    if (notesEl) {
+      if (notes.length > 0) {
+        notesEl.textContent = notes[0];
+        notesEl.classList.remove("hidden");
+      } else {
+        notesEl.textContent = "";
+        notesEl.classList.add("hidden");
+      }
+    }
+    banner.classList.remove("hidden");
+    syncVersionLabels();
+  }
+
+  function waitForInstallingWorker(worker, timeoutMs = 4500) {
+    return new Promise((resolve) => {
+      if (!worker || worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") {
+        resolve(worker?.state || null);
+        return;
+      }
+      const timer = setTimeout(() => {
+        worker.removeEventListener("statechange", onChange);
+        resolve(worker.state);
+      }, timeoutMs);
+      function onChange() {
+        if (worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") {
+          clearTimeout(timer);
+          worker.removeEventListener("statechange", onChange);
+          resolve(worker.state);
+        }
+      }
+      worker.addEventListener("statechange", onChange);
+    });
+  }
+
+  function trackRegistration(reg) {
+    if (!reg) return;
+    if (reg.waiting) {
+      waitingWorker = reg.waiting;
+      showUpdateBanner(remoteUpdateInfo);
+    }
+    if (!reg.__vxUpdateBound) {
+      reg.__vxUpdateBound = true;
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller) {
+            waitingWorker = nw;
+            showUpdateBanner(remoteUpdateInfo);
+          }
+        });
+      });
+    }
+  }
 
   function applyTheme(theme) {
     const mode = theme === "dark" ? "dark" : "light";
@@ -64,6 +196,8 @@
     // Çevrimdışı göstergesi
     const offPill = document.getElementById("offline-indicator");
     if (offPill) offPill.classList.toggle("hidden", navigator.onLine);
+
+    syncVersionLabels();
   }
 
   function renderCurrentView() {
@@ -203,24 +337,13 @@
     if (!("serviceWorker" in navigator)) return;
     const isLocalFile = window.location.protocol === "file:";
     if (isLocalFile) return;
-    navigator.serviceWorker.register("./sw.js").then((reg) => {
-      if (reg.waiting) {
-        waitingWorker = reg.waiting;
-        document.getElementById("update-banner")?.classList.remove("hidden");
-      }
-      reg.addEventListener("updatefound", () => {
-        const nw = reg.installing;
-        if (!nw) return;
-        nw.addEventListener("statechange", () => {
-          if (nw.state === "installed" && navigator.serviceWorker.controller) {
-            waitingWorker = nw;
-            document.getElementById("update-banner")?.classList.remove("hidden");
-          }
-        });
-      });
-    }).catch(() => {});
 
-    let refreshing = false;
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        trackRegistration(reg);
+      })
+      .catch(() => {});
+
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!refreshing) {
         refreshing = true;
@@ -229,26 +352,136 @@
     });
   }
 
-  function checkForUpdate() {
-    if (!("serviceWorker" in navigator) || window.location.protocol === "file:") {
-      VXUI.toast(`Güncel sürüm çalışıyor: v${VXStore.APP_VERSION}`, "success");
+  async function fetchRemoteVersion() {
+    const res = await fetch(`./version.json?t=${Date.now()}`, {
+      cache: "no-store",
+      headers: { "Cache-Control": "no-cache" }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || typeof data.version !== "string") {
+      throw new Error("Geçersiz version.json");
+    }
+    return data;
+  }
+
+  function checkForUpdate(opts = {}) {
+    const manual = Boolean(opts.manual);
+    const force = Boolean(opts.force || manual);
+
+    if (window.location.protocol === "file:") {
+      if (manual) VXUI.toast(`Güncel sürüm çalışıyor: v${VXStore.APP_VERSION}`, "success");
+      return Promise.resolve(getUpdateStatus());
+    }
+
+    if (!force && !navigator.onLine) {
+      return Promise.resolve(getUpdateStatus());
+    }
+
+    const now = Date.now();
+    if (!force && lastAutoCheckMs && now - lastAutoCheckMs < AUTO_UPDATE_DEBOUNCE_MS) {
+      return Promise.resolve(getUpdateStatus());
+    }
+    if (updateCheckInFlight) return updateCheckInFlight;
+
+    lastAutoCheckMs = now;
+    updateCheckInFlight = (async () => {
+      let versionError = null;
+      let reg = null;
+
+      try {
+        remoteUpdateInfo = await fetchRemoteVersion();
+      } catch (err) {
+        versionError = err;
+      }
+
+      if ("serviceWorker" in navigator) {
+        try {
+          reg = await navigator.serviceWorker.getRegistration();
+          if (reg) {
+            trackRegistration(reg);
+            await reg.update();
+            if (reg.installing) {
+              await waitForInstallingWorker(reg.installing);
+            }
+            if (reg.waiting) {
+              waitingWorker = reg.waiting;
+            }
+          }
+        } catch (err) {
+          if (!versionError) versionError = err;
+        }
+      }
+
+      if (!versionError) {
+        lastUpdateCheckAt = new Date().toISOString();
+      }
+
+      const status = getUpdateStatus();
+      syncVersionLabels();
+
+      if (status.hasUpdate) {
+        showUpdateBanner(remoteUpdateInfo, { force: manual });
+        if (manual) {
+          const target = status.remoteVersion ? `v${status.remoteVersion}` : "yeni sürüm";
+          VXUI.toast(`Yeni güncelleme hazır: ${target}`, "success");
+        }
+      } else if (versionError && !navigator.onLine) {
+        if (manual) VXUI.toast("Çevrimdışı moddasınız, güncelleme denetlenemedi.", "warning");
+      } else if (versionError) {
+        if (manual) VXUI.toast(`Güncelleme denetlenemedi (yüklü: v${VXStore.APP_VERSION}).`, "warning");
+      } else if (manual) {
+        VXUI.toast(`En güncel sürümü kullanıyorsunuz (v${VXStore.APP_VERSION}).`, "success");
+      }
+
+      return status;
+    })().finally(() => {
+      updateCheckInFlight = null;
+    });
+
+    return updateCheckInFlight;
+  }
+
+  async function applyUpdate() {
+    const targetVer = remoteUpdateInfo?.version || "";
+    if (waitingWorker) {
+      refreshing = false;
+      waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      // Bazı mobil tarayıcılarda controllerchange gecikirse güvenli yeniden yükleme
+      setTimeout(() => {
+        if (!refreshing) {
+          refreshing = true;
+          const q = targetVer ? `?v=${encodeURIComponent(targetVer)}` : "";
+          window.location.replace(`${window.location.pathname}${q}${window.location.hash}`);
+        }
+      }, 1800);
       return;
     }
-    navigator.serviceWorker.getRegistration().then((reg) => {
-      if (!reg) {
-        VXUI.toast(`Sürüm v${VXStore.APP_VERSION} aktif.`, "success");
-        return;
+
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      reg.update().then(() => {
-        if (reg.waiting) {
-          waitingWorker = reg.waiting;
-          document.getElementById("update-banner")?.classList.remove("hidden");
-          VXUI.toast("Yeni güncelleme hazır!", "success");
-        } else {
-          VXUI.toast(`En güncel sürümü kullanıyorsunuz (v${VXStore.APP_VERSION}).`, "success");
-        }
-      }).catch(() => VXUI.toast("Çevrimdışı moddasınız, güncelleme denetlenemedi."));
-    });
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) await reg.update();
+      }
+    } catch (e) {}
+
+    const q = `?v=${encodeURIComponent(targetVer || String(Date.now()))}`;
+    window.location.replace(`${window.location.pathname}${q}${window.location.hash}`);
+  }
+
+  function handlePostUpdateNotice() {
+    if (/[?&]v=/.test(window.location.search)) {
+      try {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.hash}`);
+      } catch (e) {}
+      setTimeout(() => {
+        VXUI.toast(`VİTANEX v${VXStore.APP_VERSION} sürümüne güncellendi.`, "success", 4000);
+      }, 600);
+    }
   }
 
   // ---------------- Başlatma ----------------
@@ -354,10 +587,10 @@
 
     // Güncelleme bildirimi
     document.getElementById("btn-apply-update")?.addEventListener("click", () => {
-      if (waitingWorker) waitingWorker.postMessage({ type: "SKIP_WAITING" });
-      else window.location.reload();
+      applyUpdate();
     });
     document.getElementById("btn-dismiss-update")?.addEventListener("click", () => {
+      if (remoteUpdateInfo?.version) dismissedUpdateVersion = remoteUpdateInfo.version;
       document.getElementById("update-banner")?.classList.add("hidden");
     });
 
@@ -374,9 +607,24 @@
       }
     });
 
-    // Çevrimiçi / çevrimdışı dinleyicileri
-    window.addEventListener("online", updateChrome);
+    // Çevrimiçi / çevrimdışı ve sekme/uygulama dönüşünde otomatik güncelleme denetimi
+    window.addEventListener("online", () => {
+      updateChrome();
+      checkForUpdate({ force: true });
+    });
     window.addEventListener("offline", updateChrome);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkForUpdate();
+    });
+    window.addEventListener("focus", () => checkForUpdate());
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) checkForUpdate({ force: true });
+    });
+    setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine) {
+        checkForUpdate();
+      }
+    }, AUTO_UPDATE_INTERVAL_MS);
 
     // Hash değişimi (PWA kısayolları ve geri tuşu)
     window.addEventListener("hashchange", () => {
@@ -396,7 +644,9 @@
     const initHash = window.location.hash.replace(/^#/, "");
     currentRoute = ROUTES[initHash] ? initHash : "home";
     renderCurrentView();
+    handlePostUpdateNotice();
     registerServiceWorker();
+    setTimeout(() => checkForUpdate({ force: true }), 1800);
   }
 
   global.VXApp = {
@@ -404,7 +654,9 @@
     applyTheme,
     openNotifDrawer,
     setReportType: (k) => VXViewsLife.setReportType(k),
-    checkForUpdate
+    checkForUpdate,
+    applyUpdate,
+    getUpdateStatus
   };
 
   if (document.readyState === "loading") {

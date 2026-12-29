@@ -1035,7 +1035,7 @@
               <div class="settings-row">
                 <div class="settings-row-info">
                   <strong>Çevrimdışı PWA &amp; Güncelleme</strong>
-                  <span>Service Worker önbelleğini denetle</span>
+                  <span id="update-status-text">Yüklü: v${S().APP_VERSION} · Açılışta ve dönüşte otomatik denetlenir</span>
                 </div>
                 <button type="button" class="btn btn-secondary btn-xs" id="btn-check-update">${I().svg("refresh")} Kontrol Et</button>
               </div>
@@ -1115,7 +1115,7 @@
     });
 
     root.querySelector("#btn-check-update")?.addEventListener("click", () => {
-      if (global.VXApp?.checkForUpdate) global.VXApp.checkForUpdate();
+      if (global.VXApp?.checkForUpdate) global.VXApp.checkForUpdate({ manual: true, force: true });
     });
   }
 

@@ -343,6 +343,17 @@ img, svg {
   gap: 9px;
 }
 
+.update-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.update-banner-notes {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
 .update-icon svg {
   width: 16px;
   height: 16px;
