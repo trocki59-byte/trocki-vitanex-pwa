@@ -1049,6 +1049,16 @@
               </div>
               <div class="settings-row">
                 <div class="settings-row-info">
+                  <strong>Telefona Uygulama Olarak Kur</strong>
+                  <span id="install-status-text">Android Chrome veya iPhone Safari ile ana ekrana ekleyin</span>
+                </div>
+                <div class="row-wrap" style="gap:6px;flex-shrink:0">
+                  <button type="button" class="btn btn-secondary btn-xs" id="btn-copy-app-url">${I().svg("copy")} Linki Kopyala</button>
+                  <button type="button" class="btn btn-primary btn-xs" id="btn-install-app">${I().svg("smartphone")} Kur</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
                   <strong>Çevrimdışı PWA &amp; Güncelleme</strong>
                   <span id="update-status-text">Yüklü: v${S().APP_VERSION} · Açılışta ve dönüşte otomatik denetlenir</span>
                 </div>
@@ -1132,6 +1142,22 @@
     if (global.VXSync) {
       global.VXSync.bindPanel(root.querySelector("#sync-settings-panel"), "syncs");
     }
+
+    if (global.VXApp?.syncInstallUI) global.VXApp.syncInstallUI();
+
+    root.querySelector("#btn-install-app")?.addEventListener("click", () => {
+      if (global.VXApp?.triggerInstall) global.VXApp.triggerInstall();
+    });
+
+    root.querySelector("#btn-copy-app-url")?.addEventListener("click", async () => {
+      const url = `${window.location.origin}${window.location.pathname}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        UI().toast("Uygulama bağlantısı kopyalandı.", "success");
+      } catch (e) {
+        UI().toast(url);
+      }
+    });
 
     root.querySelector("#btn-check-update")?.addEventListener("click", () => {
       if (global.VXApp?.checkForUpdate) global.VXApp.checkForUpdate({ manual: true, force: true });

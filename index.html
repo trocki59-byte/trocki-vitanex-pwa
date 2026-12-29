@@ -6,6 +6,7 @@
   <title>TROÇKİ VİTANEX — Kişisel Yaşam Yönetim Sistemi</title>
   <meta name="description" content="Hayatını Sen Yönet. Sağlık, beslenme, finans, görevler, yürüyüş, eğitim, kişisel gelişim, sosyal yaşam ve kariyer alanlarını çevrimdışı ve gizlilik odaklı yönetin.">
   <meta name="theme-color" content="#0E6359" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="VİTANEX">
@@ -112,7 +113,7 @@
           <span class="privacy-icon" data-icon="shield"></span>
           <div class="privacy-copy">
             <strong>Yerel &amp; Gizli</strong>
-            <span>TROÇKİ STUDIO · <span data-app-version>v1.8.0</span></span>
+            <span>TROÇKİ STUDIO · <span data-app-version>v1.8.1</span></span>
           </div>
         </div>
       </div>
@@ -179,6 +180,23 @@
           </button>
         </div>
       </header>
+
+      <!-- Mobile Install Banner (shown only on mobile browsers when not yet installed) -->
+      <div class="install-banner hidden" id="install-banner" role="region" aria-label="Telefona kur">
+        <div class="install-banner-inner">
+          <span class="install-icon" data-icon="smartphone"></span>
+          <div class="install-banner-copy">
+            <strong>VİTANEX’i telefona uygulama gibi kur</strong>
+            <span id="install-banner-text">Ana ekrandan tam ekran açılır, çevrimdışı çalışır.</span>
+          </div>
+        </div>
+        <div class="update-banner-actions">
+          <button type="button" class="btn btn-primary btn-xs" id="btn-install-banner">Kur</button>
+          <button type="button" class="icon-btn icon-btn-sm" id="btn-dismiss-install" aria-label="Kurulum bildirimini kapat">
+            <span data-icon="x"></span>
+          </button>
+        </div>
+      </div>
 
       <!-- Demo Notice Banner (shown only while sample data is active) -->
       <div class="demo-banner hidden" id="demo-banner">
@@ -250,7 +268,7 @@
       <div class="drawer-header">
         <div>
           <h2 class="drawer-title" id="more-sheet-title">Tüm Modüller</h2>
-          <p class="drawer-sub">TROÇKİ VİTANEX <span data-app-version>v1.8.0</span></p>
+          <p class="drawer-sub">TROÇKİ VİTANEX <span data-app-version>v1.8.1</span></p>
         </div>
         <button type="button" class="icon-btn" id="btn-close-more" aria-label="Kapat">
           <span data-icon="x"></span>
@@ -288,6 +306,10 @@
         <button type="button" class="sheet-tile" data-nav="settings">
           <span class="sheet-tile-icon domain-health" data-icon="settings"></span>
           <span>Ayarlar</span>
+        </button>
+        <button type="button" class="sheet-tile hidden" id="btn-sheet-install">
+          <span class="sheet-tile-icon domain-walking" data-icon="smartphone"></span>
+          <span>Telefona Kur</span>
         </button>
       </div>
     </div>

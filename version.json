@@ -1,11 +1,10 @@
 {
-  "version": "1.8.0",
-  "cacheName": "trocki-vitanex-v1.8.0",
+  "version": "1.8.1",
+  "cacheName": "trocki-vitanex-v1.8.1",
   "releasedAt": "2026-12-29",
   "notes": [
-    "Bilgisayar ve telefon arasında Supabase bulut otomatik senkronizasyonu eklendi",
-    "E-posta/şifre girişi ile kullanıcıya özel RLS güvenlikli anlık (Realtime) eşitleme",
-    "Çevrimdışı değişiklikler kaydedilip bağlantı gelince otomatik birleştirilir",
-    "İlk eşitleme öncesi güvenlik yedeği ve JSON dışa/içe aktarım desteği korundu"
+    "Telefona uygulama gibi kurulum (Android tek tıkla kurulum + iPhone Safari rehberi) eklendi",
+    "iPhone çentik/safe-area uyumu ve form alanlarında otomatik yakınlaştırma engeli eklendi",
+    "Dar telefon ekranlarında üst bar ve alışkanlık satırları taşmadan çalışacak şekilde iyileştirildi"
   ]
 }

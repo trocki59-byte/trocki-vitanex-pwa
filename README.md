@@ -3,7 +3,7 @@
 **Hayatını Sen Yönet**
 
 - **Geliştirici:** TROÇKİ STUDIO
-- **Sürüm:** 1.8.0
+- **Sürüm:** 1.8.1
 - **Platform:** HTML5 / CSS3 / JavaScript / Progressive Web App (PWA)
 
 TROÇKİ VİTANEX; sağlık, beslenme, finans, görevler, yürüyüş, eğitim, kişisel gelişim, sosyal yaşam, iş ve kariyer alanlarını tek bir çevrimdışı, sunucusuz ve gizlilik odaklı uygulamada birleştirir.
@@ -34,6 +34,12 @@ python3 -m http.server 8080
 ```
 
 Ardından tarayıcınızda `http://localhost:8080` adresini açabilirsiniz.
+
+## Telefona Kurulum (Mobil PWA)
+
+- **Android (Chrome / Edge):** https://trocki59-byte.github.io/trocki-vitanex-pwa/ adresini açın ve üstteki **Kur** butonuna (veya **Menü ⋮ → Uygulamayı yükle**) dokunun.
+- **iPhone / iPad (Safari):** Aynı adresi **Safari** ile açın → **Paylaş → Ana Ekrana Ekle → Ekle**.
+- **Modüller → Telefona Kur** veya **Ayarlar ve Yedek → Telefona Uygulama Olarak Kur** satırından kurulum rehberini ve bağlantıyı kopyalama düğmesini açabilirsiniz.
 
 ## Bilgisayar ve Telefon Eşzamanlı Güncelleme
 

@@ -7,7 +7,7 @@
   "use strict";
 
   const STORAGE_KEY = "trocki_vitanex_v1_7";
-  const APP_VERSION = "1.8.0";
+  const APP_VERSION = "1.8.1";
 
   const CURRENCIES = {
     TRY: { code: "TRY", symbol: "₺", label: "Türk Lirası (₺)" },

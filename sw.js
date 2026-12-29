@@ -1,9 +1,9 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.8.0 — Service Worker (Çevrimdışı PWA & Eşzamanlı Güncelleme)
+   TROÇKİ VİTANEX v1.8.1 — Service Worker (Çevrimdışı PWA & Eşzamanlı Güncelleme)
    ========================================================================== */
 
-const APP_VERSION = "1.8.0";
-const CACHE_NAME = "trocki-vitanex-v1.8.0";
+const APP_VERSION = "1.8.1";
+const CACHE_NAME = "trocki-vitanex-v1.8.1";
 const APP_SHELL = [
   "./",
   "./index.html",

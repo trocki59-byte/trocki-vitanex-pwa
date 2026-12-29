@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.8.0 — Ana Uygulama Orkestratörü & PWA Yöneticisi
+   TROÇKİ VİTANEX v1.8.1 — Ana Uygulama Orkestratörü & PWA Yöneticisi
    ========================================================================== */
 
 (function (global) {
@@ -22,6 +22,8 @@
 
   let currentRoute = "home";
   let waitingWorker = null;
+  let deferredInstallPrompt = null;
+  let installBannerDismissed = false;
   let remoteUpdateInfo = null;
   let lastUpdateCheckAt = null;
   let dismissedUpdateVersion = null;
@@ -330,6 +332,142 @@
         });
       }
     });
+  }
+
+  // ---------------- Mobil Kurulum (PWA) ----------------
+  function isStandaloneMode() {
+    return window.matchMedia?.("(display-mode: standalone)").matches
+      || window.navigator.standalone === true;
+  }
+
+  function isIOSDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || "")
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isMobileDevice() {
+    return /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "")
+      || window.innerWidth <= 1023;
+  }
+
+  function getInstallState() {
+    const installed = isStandaloneMode();
+    return {
+      installed,
+      canPrompt: Boolean(deferredInstallPrompt),
+      isIOS: isIOSDevice(),
+      isMobile: isMobileDevice()
+    };
+  }
+
+  function openInstallGuide() {
+    const ios = isIOSDevice();
+    VXUI.openModal({
+      title: "Telefona Uygulama Olarak Kur",
+      subtitle: ios ? "iPhone / iPad (Safari)" : "Android / Masaüstü (Chrome, Edge)",
+      html: ios ? `
+        <div class="stack-sm">
+          <ol class="install-steps">
+            <li>Bu sayfayı <strong>Safari</strong> tarayıcısında açın.</li>
+            <li>Alt çubuktaki <strong>Paylaş</strong> simgesine (yukarı ok) dokunun.</li>
+            <li>Listeden <strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong> deyin.</li>
+          </ol>
+          <div class="callout">${VXIcons.svg("smartphone")}<span>Kurulduktan sonra VİTANEX tam ekran açılır, çevrimdışı çalışır ve güncellemeleri otomatik alır.</span></div>
+        </div>
+      ` : `
+        <div class="stack-sm">
+          <ol class="install-steps">
+            <li>Sayfayı telefonunuzda <strong>Chrome</strong> veya <strong>Edge</strong> ile açın.</li>
+            <li>Tarayıcı menüsünü (<strong>⋮</strong>) açın.</li>
+            <li><strong>Uygulamayı yükle</strong> veya <strong>Ana ekrana ekle</strong> seçeneğine dokunun.</li>
+          </ol>
+          <div class="callout">${VXIcons.svg("smartphone")}<span>Kurulduktan sonra diğer uygulamalarınız gibi simge olarak eklenir ve bilgisayarınızla eşitlenir.</span></div>
+        </div>
+      `
+    });
+  }
+
+  async function triggerInstall() {
+    if (isStandaloneMode()) {
+      VXUI.toast("VİTANEX bu cihazda zaten uygulama olarak kurulu.", "success");
+      return;
+    }
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === "accepted") {
+          VXUI.toast("VİTANEX ana ekrana kuruluyor!", "success");
+        }
+      } catch (e) {}
+      deferredInstallPrompt = null;
+      syncInstallUI();
+      return;
+    }
+    openInstallGuide();
+  }
+
+  function syncInstallUI() {
+    const st = getInstallState();
+    const banner = document.getElementById("install-banner");
+    const bannerText = document.getElementById("install-banner-text");
+    const sheetBtn = document.getElementById("btn-sheet-install");
+    const settingsBtn = document.getElementById("btn-install-app");
+    const settingsText = document.getElementById("install-status-text");
+
+    if (banner) {
+      const shouldShow = !st.installed && !installBannerDismissed && st.isMobile && (st.canPrompt || st.isIOS);
+      banner.classList.toggle("hidden", !shouldShow);
+      if (bannerText) {
+        bannerText.textContent = st.isIOS && !st.canPrompt
+          ? "Safari’de Paylaş → Ana Ekrana Ekle ile kurabilirsiniz."
+          : "Ana ekrandan tam ekran açılır, çevrimdışı çalışır.";
+      }
+    }
+    if (sheetBtn) {
+      sheetBtn.classList.toggle("hidden", st.installed);
+    }
+    if (settingsBtn) {
+      settingsBtn.classList.toggle("hidden", st.installed);
+    }
+    if (settingsText) {
+      settingsText.textContent = st.installed
+        ? "Bu cihazda uygulama olarak kurulu"
+        : st.canPrompt
+          ? "Tek tıkla ana ekrana kurabilirsiniz"
+          : "Android Chrome veya iPhone Safari ile ana ekrana ekleyin";
+    }
+  }
+
+  function initInstallPrompt() {
+    try {
+      installBannerDismissed = sessionStorage.getItem("vx_install_dismissed") === "1";
+    } catch (e) {}
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      syncInstallUI();
+      VXUI.toast("VİTANEX başarıyla kuruldu!", "success");
+    });
+
+    document.getElementById("btn-install-banner")?.addEventListener("click", triggerInstall);
+    document.getElementById("btn-sheet-install")?.addEventListener("click", () => {
+      closeMoreSheet();
+      triggerInstall();
+    });
+    document.getElementById("btn-dismiss-install")?.addEventListener("click", () => {
+      installBannerDismissed = true;
+      try { sessionStorage.setItem("vx_install_dismissed", "1"); } catch (e) {}
+      syncInstallUI();
+    });
+
+    syncInstallUI();
   }
 
   // ---------------- Service Worker & Güncelleme ----------------
@@ -685,6 +823,7 @@
     const initHash = window.location.hash.replace(/^#/, "");
     currentRoute = ROUTES[initHash] ? initHash : "home";
     renderCurrentView();
+    initInstallPrompt();
     handlePostUpdateNotice();
     registerServiceWorker();
     setTimeout(() => checkForUpdate({ force: true }), 1800);
@@ -697,7 +836,10 @@
     setReportType: (k) => VXViewsLife.setReportType(k),
     checkForUpdate,
     applyUpdate,
-    getUpdateStatus
+    getUpdateStatus,
+    triggerInstall,
+    getInstallState,
+    syncInstallUI
   };
 
   if (document.readyState === "loading") {
