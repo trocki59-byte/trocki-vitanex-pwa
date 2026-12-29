@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.7.1 — Ana Uygulama Orkestratörü & PWA Yöneticisi
+   TROÇKİ VİTANEX v1.8.0 — Ana Uygulama Orkestratörü & PWA Yöneticisi
    ========================================================================== */
 
 (function (global) {
@@ -527,6 +527,10 @@
       });
     });
 
+    document.getElementById("btn-sync-status")?.addEventListener("click", () => {
+      if (global.VXSync?.openSyncModal) global.VXSync.openSyncModal();
+    });
+
     document.getElementById("btn-privacy-toggle")?.addEventListener("click", () => {
       const s = VXStore.getState();
       s.profile.privacy = !s.profile.privacy;
@@ -639,6 +643,43 @@
         renderNotifList();
       }
     });
+
+    // Bulut senkronizasyon göstergesi ve başlatma
+    const updateSyncIndicator = (syncSt) => {
+      const btn = document.getElementById("btn-sync-status");
+      const iconSlot = document.getElementById("sync-icon-slot");
+      const dot = document.getElementById("sync-status-dot");
+      if (!btn || !dot) return;
+      btn.title = syncSt.signedIn ? `${syncSt.email || "Bulut"} · ${syncSt.message}` : "Bulut Eşitleme (bağlı değil)";
+      btn.classList.toggle("is-syncing", syncSt.phase === "syncing" || syncSt.phase === "connecting");
+      if (iconSlot) {
+        if (syncSt.phase === "offline") iconSlot.innerHTML = VXIcons.svg("cloudOff");
+        else if (syncSt.phase === "syncing" || syncSt.phase === "connecting") iconSlot.innerHTML = VXIcons.svg("refresh");
+        else iconSlot.innerHTML = VXIcons.svg("cloud");
+      }
+      dot.className = "sync-dot";
+      if (!syncSt.signedIn) {
+        dot.classList.add("hidden");
+      } else {
+        dot.classList.add(`is-${syncSt.phase}`);
+      }
+      const settingsPanel = document.getElementById("sync-settings-panel");
+      if (settingsPanel && global.VXSync) {
+        const showingForm = Boolean(settingsPanel.querySelector("#syncs-auth-form"));
+        const userTyping = settingsPanel.contains(document.activeElement)
+          && ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "");
+        if (!userTyping && (syncSt.signedIn || !showingForm)) {
+          settingsPanel.innerHTML = global.VXSync.renderPanelHTML("syncs");
+          global.VXSync.bindPanel(settingsPanel, "syncs");
+        }
+      }
+    };
+
+    if (global.VXSync) {
+      global.VXSync.subscribeStatus(updateSyncIndicator);
+      updateSyncIndicator(global.VXSync.getStatus());
+      global.VXSync.init();
+    }
 
     // İlk rota
     const initHash = window.location.hash.replace(/^#/, "");

@@ -112,7 +112,7 @@
           <span class="privacy-icon" data-icon="shield"></span>
           <div class="privacy-copy">
             <strong>Yerel &amp; Gizli</strong>
-            <span>TROÇKİ STUDIO · <span data-app-version>v1.7.1</span></span>
+            <span>TROÇKİ STUDIO · <span data-app-version>v1.8.0</span></span>
           </div>
         </div>
       </div>
@@ -154,6 +154,11 @@
             <span data-icon="wifiOff"></span>
             <span>Çevrimdışı</span>
           </span>
+
+          <button type="button" class="icon-btn sync-status-btn" id="btn-sync-status" title="Bulut Eşitleme" aria-label="Bulut Eşitleme">
+            <span id="sync-icon-slot" data-icon="cloud"></span>
+            <span class="sync-dot hidden" id="sync-status-dot"></span>
+          </button>
 
           <button type="button" class="icon-btn" id="btn-privacy-toggle" title="Finans tutarlarını gizle / göster" aria-label="Finans tutarlarını gizle veya göster">
             <span id="privacy-icon-slot" data-icon="eye"></span>
@@ -245,7 +250,7 @@
       <div class="drawer-header">
         <div>
           <h2 class="drawer-title" id="more-sheet-title">Tüm Modüller</h2>
-          <p class="drawer-sub">TROÇKİ VİTANEX <span data-app-version>v1.7.1</span></p>
+          <p class="drawer-sub">TROÇKİ VİTANEX <span data-app-version>v1.8.0</span></p>
         </div>
         <button type="button" class="icon-btn" id="btn-close-more" aria-label="Kapat">
           <span data-icon="x"></span>
@@ -316,6 +321,7 @@
   <!-- Scripts (deferred in dependency order, zero build step) -->
   <script src="./js/icons.js"></script>
   <script src="./js/store.js"></script>
+  <script src="./js/sync.js"></script>
   <script src="./js/charts.js"></script>
   <script src="./js/ui.js"></script>
   <script src="./js/views-core.js"></script>

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.7.1 — Service Worker (Çevrimdışı PWA & Eşzamanlı Güncelleme)
+   TROÇKİ VİTANEX v1.8.0 — Service Worker (Çevrimdışı PWA & Eşzamanlı Güncelleme)
    ========================================================================== */
 
-const APP_VERSION = "1.7.1";
-const CACHE_NAME = "trocki-vitanex-v1.7.1";
+const APP_VERSION = "1.8.0";
+const CACHE_NAME = "trocki-vitanex-v1.8.0";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const APP_SHELL = [
   "./css/print.css",
   "./js/icons.js",
   "./js/store.js",
+  "./js/sync.js",
   "./js/charts.js",
   "./js/ui.js",
   "./js/views-core.js",
@@ -104,8 +105,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Harici kaynaklar (ör. Google Fonts): önce önbellek, arka planda yenile
-  if (url.protocol === "https:") {
+  // Supabase API ve oturum istekleri asla önbelleğe yazılmaz;
+  // yalnızca Google Fonts için stale-while-revalidate uygulanır.
+  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
     event.respondWith(
       caches.match(req).then((cached) => {
         const fetched = fetch(req)

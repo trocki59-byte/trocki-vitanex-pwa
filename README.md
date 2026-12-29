@@ -3,12 +3,12 @@
 **Hayatını Sen Yönet**
 
 - **Geliştirici:** TROÇKİ STUDIO
-- **Sürüm:** 1.7.1
+- **Sürüm:** 1.8.0
 - **Platform:** HTML5 / CSS3 / JavaScript / Progressive Web App (PWA)
 
 TROÇKİ VİTANEX; sağlık, beslenme, finans, görevler, yürüyüş, eğitim, kişisel gelişim, sosyal yaşam, iş ve kariyer alanlarını tek bir çevrimdışı, sunucusuz ve gizlilik odaklı uygulamada birleştirir.
 
-> **Önemli Bilgilendirme:** Tüm kişisel veriler yalnızca tarayıcınızın `localStorage` alanında saklanır. Harici sunucu, üyelik veya ücretli abonelik gerekmez. Sağlık skoru kişisel kayıt ve hedeflere dayalı bir göstergedir; tıbbi teşhis niteliği taşımaz.
+> **Önemli Bilgilendirme:** Tüm kişisel veriler varsayılan olarak tarayıcınızın `localStorage` alanında saklanır. İsterseniz üst bardaki bulut simgesinden veya **Ayarlar ve Yedek → Bulut Eşitleme** bölümünden e-posta ve şifreyle giriş yaparak bilgisayar ve telefon arasında **otomatik Supabase bulut senkronizasyonu** açabilirsiniz. Sağlık skoru kişisel kayıt ve hedeflere dayalı bir göstergedir; tıbbi teşhis niteliği taşımaz.
 
 ## Özellikler
 
@@ -43,7 +43,14 @@ Uygulama hem bilgisayarda hem telefonda tek kaynaktan (`version.json` + ağ önc
 - Service Worker, aynı origin dosyalarında ağ öncelikli (`cache: "no-cache"`) çalışır; `version.json` ve `sw.js` hiçbir zaman önbellekten verilmez (`updateViaCache: "none"`).
 - Uygulama açılışında, sekmeye/uygulamaya dönüşte, çevrimiçi olunca ve 15 dakikada bir sürüm kontrol edilir; yeni sürüm bulunduğunda üstte sürüm numarası ve notuyla güncelleme şeridi gösterilir.
 - Eski `v1.7.0` önbellek öncelikli Service Worker kurulu cihazlarda ilk geçişte bir kez sayfayı sert yenilemek veya uygulamayı kapatıp açmak gerekebilir; `v1.7.1` sonrasında tüm güncellemeler otomatik eşitlenir.
-- **Not:** Bu mekanizma **uygulama sürümünü ve özelliklerini** eşitler. Kişisel kayıtlar hâlâ yalnızca cihazın `localStorage` alanında saklanır; cihazlar arası veri taşımak için **Ayarlar ve Yedek → JSON dışa/içe aktar** kullanılır.
+- **Bulut veri senkronizasyonu (`v1.8.0`):** Uygulama güncelleme mekanizmasına ek olarak **Bulut Eşitleme** ile kişisel kayıtlarınız da bilgisayar ve telefon arasında eşitlenir.
+
+## Supabase Bulut Senkronizasyonu
+
+- **Proje:** `trocki-vitanex` (`eu-central-1` — Frankfurt), veritabanı şeması: [`supabase/setup.sql`](supabase/setup.sql).
+- **Güvenlik:** Yalnızca herkese açık `publishable` anahtar istemcide kullanılır. `public.vitanex_sync` tablosu `authenticated` rolüne ve `(select auth.uid()) = user_id` RLS kurallarına kilitlidir; anonim kullanıcıların ve başka hesapların erişimi yoktur. Supabase API ve oturum yanıtları Service Worker önbelleğine yazılmaz.
+- **Eşitleme davranışı:** Değişiklikler ~1,2 saniye sonra buluta gönderilir; Supabase Realtime (`postgres_changes`) ile açık diğer cihaza anında iletilir. Çevrimdışı değişiklikler kaydedilir, bağlantı gelince çakışma/birleştirme motoru (`rev` iyimser eşzamanlılık kontrolü) ile güvenle eşitlenir. İlk eşitlemeden önce cihazda yerel güvenlik yedeği (`trocki_vitanex_pre_sync_backup`) saklanır.
+- **Dashboard ayarı:** E-posta doğrulama ve şifre sıfırlama bağlantılarının doğru çalışması için Supabase Dashboard → **Authentication → URL Configuration** altında `Site URL` olarak `https://trocki59-byte.github.io/trocki-vitanex-pwa/` ve Redirect URL olarak `https://trocki59-byte.github.io/trocki-vitanex-pwa/**` tanımlanmalıdır.
 
 ## GitHub Pages Yayını
 

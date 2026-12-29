@@ -1,11 +1,11 @@
 {
-  "version": "1.7.1",
-  "cacheName": "trocki-vitanex-v1.7.1",
+  "version": "1.8.0",
+  "cacheName": "trocki-vitanex-v1.8.0",
   "releasedAt": "2026-12-29",
   "notes": [
-    "Bilgisayar ve telefon aynı güncellemeleri ağ öncelikli Service Worker ile alır",
-    "Uygulama açılışında, sekmeye dönüşte, çevrimiçi olunca ve 15 dakikada bir sürüm denetimi yapılır",
-    "Güncelleme şeridinde yeni sürüm numarası ve değişiklik notları gösterilir",
-    "GitHub Pages yayını öncesi otomatik sürüm ve sözdizimi doğrulaması eklendi"
+    "Bilgisayar ve telefon arasında Supabase bulut otomatik senkronizasyonu eklendi",
+    "E-posta/şifre girişi ile kullanıcıya özel RLS güvenlikli anlık (Realtime) eşitleme",
+    "Çevrimdışı değişiklikler kaydedilip bağlantı gelince otomatik birleştirilir",
+    "İlk eşitleme öncesi güvenlik yedeği ve JSON dışa/içe aktarım desteği korundu"
   ]
 }

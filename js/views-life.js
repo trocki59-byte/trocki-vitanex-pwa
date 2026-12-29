@@ -995,6 +995,21 @@
           </div>
         </section>
 
+        <section>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Bulut Eşitleme (Bilgisayar ↔ Telefon)</h3>
+                <p class="card-sub">Supabase Auth + RLS korumalı otomatik kayıt senkronizasyonu</p>
+              </div>
+              <span class="kpi-icon domain-walking">${I().svg("cloud")}</span>
+            </div>
+            <div id="sync-settings-panel">
+              ${global.VXSync ? global.VXSync.renderPanelHTML("syncs") : `<p class="muted">Bulut eşitleme modülü yüklenemedi.</p>`}
+            </div>
+          </div>
+        </section>
+
         <section class="grid grid-2">
           <div class="card">
             <div class="card-header">
@@ -1009,7 +1024,7 @@
                 <button type="button" class="btn btn-primary btn-sm" id="btn-backup-export">${I().svg("download")} JSON Yedeği İndir</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="btn-backup-import">${I().svg("upload")} Yedekten Geri Yükle</button>
               </div>
-              <div class="callout">${I().svg("shield")}<span>Tüm kayıtlarınız yalnızca bu tarayıcının <code>localStorage</code> alanında tutulur. Harici sunucuya gönderilmez.</span></div>
+              <div class="callout">${I().svg("shield")}<span>Kayıtlarınız varsayılan olarak tarayıcınızın <code>localStorage</code> alanında tutulur. Bulut Eşitleme’ye giriş yaptığınızda verileriniz yalnızca size özel (RLS korumalı) Supabase hesabınızla eşitlenir.</span></div>
               <div class="row-wrap" style="padding-top:6px">
                 <button type="button" class="btn btn-soft btn-xs" id="btn-load-demo">${I().svg("sparkle")} Örnek Verileri Yükle</button>
                 <button type="button" class="btn btn-danger-soft btn-xs" id="btn-clear-all">${I().svg("trash")} Tüm Verileri Temizle</button>
@@ -1113,6 +1128,10 @@
         onConfirm: () => { S().clearToEmpty(); UI().toast("Tüm veriler temizlendi."); }
       });
     });
+
+    if (global.VXSync) {
+      global.VXSync.bindPanel(root.querySelector("#sync-settings-panel"), "syncs");
+    }
 
     root.querySelector("#btn-check-update")?.addEventListener("click", () => {
       if (global.VXApp?.checkForUpdate) global.VXApp.checkForUpdate({ manual: true, force: true });

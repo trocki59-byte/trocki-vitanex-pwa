@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TROÇKİ VİTANEX v1.7.1 — Veri Katmanı (localStorage + Hesaplama Motoru)
+   TROÇKİ VİTANEX v1.8.0 — Veri Katmanı (localStorage + Hesaplama Motoru)
    Tamamen yerel ve sunucusuz çalışır.
    ========================================================================== */
 
@@ -7,7 +7,7 @@
   "use strict";
 
   const STORAGE_KEY = "trocki_vitanex_v1_7";
-  const APP_VERSION = "1.7.1";
+  const APP_VERSION = "1.8.0";
 
   const CURRENCIES = {
     TRY: { code: "TRY", symbol: "₺", label: "Türk Lirası (₺)" },
@@ -489,6 +489,7 @@
   // ---------------- Yükleme / Kaydetme / Birleştirme ----------------
   let state = null;
   const listeners = new Set();
+  const localChangeListeners = new Set();
 
   function deepMerge(target, source) {
     if (!source || typeof source !== "object") return target;
@@ -527,15 +528,31 @@
     return state;
   }
 
-  function save(notify = true) {
+  function save(notify = true, { fromRemote = false } = {}) {
     if (!state) return;
-    state.meta.updatedAt = new Date().toISOString();
+    if (!fromRemote) {
+      state.meta.updatedAt = new Date().toISOString();
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {
       console.error("LocalStorage kaydetme hatası:", e);
     }
     if (notify) emit();
+    if (!fromRemote) emitLocalChange();
+  }
+
+  function applyRemoteState(incoming) {
+    if (!incoming || typeof incoming !== "object") {
+      throw new Error("Geçersiz bulut verisi.");
+    }
+    state = deepMerge(buildEmptyData(), incoming);
+    state.meta.version = APP_VERSION;
+    if (!state.meta.updatedAt) {
+      state.meta.updatedAt = new Date().toISOString();
+    }
+    save(true, { fromRemote: true });
+    return state;
   }
 
   function getState() {
@@ -548,8 +565,19 @@
     return () => listeners.delete(fn);
   }
 
+  function subscribeLocalChange(fn) {
+    localChangeListeners.add(fn);
+    return () => localChangeListeners.delete(fn);
+  }
+
   function emit() {
     listeners.forEach((fn) => {
+      try { fn(state); } catch (e) { console.error(e); }
+    });
+  }
+
+  function emitLocalChange() {
+    localChangeListeners.forEach((fn) => {
       try { fn(state); } catch (e) { console.error(e); }
     });
   }
@@ -1011,7 +1039,9 @@
     getCategoryInfo,
     getState,
     save,
+    applyRemoteState,
     subscribe,
+    subscribeLocalChange,
     touchUserChange,
     clearToEmpty,
     loadDemo,
